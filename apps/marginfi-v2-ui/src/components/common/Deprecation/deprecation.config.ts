@@ -18,7 +18,7 @@ export const DEPRECATION_COPY: Record<1 | 2, DeprecationCopy> = {
   },
   2: {
     title: "We built a better dApp. We're moving there.",
-    body: "All active positions can be managed through the Project 0 dApp. Experience upgraded functionality & access, including venues like Kamino, Jupiter Lend, Drift, and more in addition to Project 0's dynamic, adaptive lending pool.",
+    body: "All active positions can be managed through the Project 0 dApp. Experience upgraded functionality & access, including venues like Kamino, Jupiter Lend, and more in addition to Project 0's dynamic, adaptive lending pool.",
     primaryCta: "Go to Project 0",
   },
 };
