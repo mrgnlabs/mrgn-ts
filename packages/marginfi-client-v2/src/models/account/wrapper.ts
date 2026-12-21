@@ -14,6 +14,7 @@ import {
   ExtendedTransaction,
   ExtendedV0Transaction,
   getTxSize,
+  MAX_TX_SIZE,
   getAccountKeys,
   WSOL_MINT,
   STAKE_PROGRAM_ID,
@@ -87,8 +88,7 @@ import instructions from "../../instructions";
 import { AnchorUtils, PullFeed } from "@switchboard-xyz/on-demand";
 import { CrossbarClient } from "@switchboard-xyz/common";
 
-// Temporary imports
-export const MAX_TX_SIZE = 1232;
+export { MAX_TX_SIZE };
 export const MAX_ACCOUNT_KEYS = 64;
 export const BUNDLE_TX_SIZE = 81;
 export const PRIORITY_TX_SIZE = 44;

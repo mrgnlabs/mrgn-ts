@@ -11,6 +11,7 @@ import {
   decodeInstruction,
   TransactionBroadcastType,
   getTxSize,
+  MAX_TX_SIZE,
   legacyTxToV0Tx,
   updateV0Tx,
   SolanaTransaction,
@@ -25,8 +26,7 @@ import { MARGINFI_IDL, MarginfiIdlType } from "../../../idl";
 import { makeTxPriorityIx } from "../../../models/account";
 import { makePriorityFeeMicroIx } from "../../../utils";
 
-// Temporary imports
-export const MAX_TX_SIZE = 1232;
+export { MAX_TX_SIZE };
 export const BUNDLE_TX_SIZE = 81;
 export const PRIORITY_TX_SIZE = 44;
 

@@ -34,17 +34,11 @@ export function isV0Tx(tx: Transaction | VersionedTransaction): tx is VersionedT
  * @returns The size of the transaction in bytes.
  */
 export function getTxSize(tx: VersionedTransaction | Transaction): number {
-  const isVersioned = isV0Tx(tx);
-  const numSigners = tx.signatures.length;
-  const numRequiredSignatures = isVersioned ? tx.message.header.numRequiredSignatures : 0;
-  const feePayerSize = isVersioned || tx.feePayer ? 0 : 32;
-  const signaturesSize = (numRequiredSignatures - numSigners) * 64 + 1;
-
   try {
-    const baseTxSize = isVersioned
+    // Both serializers include the fee payer, signature count and signature slots.
+    return isV0Tx(tx)
       ? tx.serialize().length
       : tx.serialize({ requireAllSignatures: false, verifySignatures: false }).length;
-    return baseTxSize + feePayerSize + signaturesSize;
   } catch (error) {
     // tx is overflowing
     return 9999;
