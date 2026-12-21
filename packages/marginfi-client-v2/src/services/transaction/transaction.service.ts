@@ -22,7 +22,6 @@ import {
   legacyTxToV0Tx,
   isV0Tx,
   addTransactionMetadata,
-  microLamportsToUi,
   getComputeBudgetUnits,
   SKIP_SIMULATION,
 } from "@mrgnlabs/mrgn-common";
@@ -31,6 +30,7 @@ import { ProcessTransactionError, ProcessTransactionErrorType, parseTransactionE
 
 import {
   formatTransactions,
+  getCappedPriorityFee,
   sendTransactionAsGrpcBundle,
   sendTransactionAsBundle,
   sendTransactionAsBundleRpc,
@@ -231,12 +231,8 @@ export async function processTransactions({
   } else {
     updatedTransactions.forEach((tx, idx) => {
       const cu = tx.unitsConsumed ? Math.min(tx.unitsConsumed + 50_000, 1_400_000) : getComputeBudgetUnits(tx);
-      const priorityFeeUi = maxCapUi
-        ? Math.min(processOpts.priorityFeeMicro ? microLamportsToUi(processOpts.priorityFeeMicro, cu) : 0, maxCapUi)
-        : processOpts.priorityFeeMicro
-          ? microLamportsToUi(processOpts.priorityFeeMicro, cu)
-          : 0;
-      console.log(`💸 Priority fee for tx ${idx}: ${priorityFeeUi} SOL`);
+      const { feeUi } = getCappedPriorityFee(processOpts.priorityFeeMicro ?? 0, cu, maxCapUi);
+      console.log(`💸 Priority fee for tx ${idx}: ${feeUi} SOL`);
     });
   }
   console.log("--------------------------------");

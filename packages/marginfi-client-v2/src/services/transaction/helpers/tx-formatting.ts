@@ -1,4 +1,6 @@
+import BigNumber from "bignumber.js";
 import {
+  LAMPORTS_PER_SOL,
   PublicKey,
   VersionedTransaction,
   TransactionInstruction,
@@ -15,8 +17,6 @@ import {
   updateV0Tx,
   SolanaTransaction,
   getComputeBudgetUnits,
-  microLamportsToUi,
-  uiToMicroLamports,
   addTransactionMetadata,
   TransactionArenaKeyMap,
 } from "@mrgnlabs/mrgn-common";
@@ -80,6 +80,20 @@ type FeeSettings = {
   maxCapUi?: number;
 };
 
+/** Keep bids in micro-lamports per CU. Only convert the SOL cap, since
+ * rounding the bid through whole lamports can erase a non-zero price. */
+export function getCappedPriorityFee(priorityFeeMicro: number, cu = 1_400_000, maxCapUi?: number) {
+  // The UI passes zero when the manual cap is disabled.
+  const capUi = Math.min(maxCapUi || 0.1, 0.1);
+  // A fractional lamport cannot be paid. Round the cap down before division
+  // so rounding the network fee up to a whole lamport cannot exceed it.
+  const capLamports = new BigNumber(capUi).times(LAMPORTS_PER_SOL).integerValue(BigNumber.ROUND_FLOOR).toNumber();
+  const maxPrice = cu > 0 ? Math.floor((capLamports * 1_000_000) / cu) : 0;
+  const microLamports = Math.min(Math.floor(priorityFeeMicro), maxPrice);
+  const feeUi = Math.ceil((microLamports * cu) / 1_000_000) / LAMPORTS_PER_SOL;
+  return { microLamports, feeUi };
+}
+
 /**
  * Formats a list of Solana transactions into versioned transactions, applying
  * necessary settings such as fees and blockhash. Optionally adds transaction tags.
@@ -121,17 +135,8 @@ export function formatTransactions(
 
   transactions.forEach((tx, idx) => {
     const cu = tx.unitsConsumed ? Math.min(tx.unitsConsumed + 50_000, 1_400_000) : getComputeBudgetUnits(tx);
-    const priorityFeeUi = maxCapUi
-      ? Math.min(microLamportsToUi(priorityFeeMicro, cu), maxCapUi)
-      : microLamportsToUi(priorityFeeMicro, cu);
-
-    let updatedFees = uiToMicroLamports(priorityFeeUi, cu);
-    // don't want to pay more than 0.1 SOL in fees
-    if (priorityFeeUi > 0.1) {
-      updatedFees = uiToMicroLamports(0.1, cu);
-    }
-
-    priorityIxs.push(broadcastType === "BUNDLE" ? dummyPriorityFeeIx : makePriorityFeeMicroIx(updatedFees));
+    const { microLamports } = getCappedPriorityFee(priorityFeeMicro, cu, maxCapUi);
+    priorityIxs.push(broadcastType === "BUNDLE" ? dummyPriorityFeeIx : makePriorityFeeMicroIx(microLamports));
     cuLimitIxs.push(cu ? ComputeBudgetProgram.setComputeUnitLimit({ units: cu }) : undefined);
   });
 
