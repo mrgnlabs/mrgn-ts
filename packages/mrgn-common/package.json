@@ -24,8 +24,23 @@
     "numeral": "^2.0.6",
     "superstruct": "^1.0.4"
   },
+  "peerDependencies": {
+    "@solana/compat": "^8.7.0",
+    "@solana/kit": "^8.7.0"
+  },
+  "peerDependenciesMeta": {
+    "@solana/compat": {
+      "optional": true
+    },
+    "@solana/kit": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@mrgnlabs/tsconfig": "workspace:*",
+    "@solana/compat": "8.7.0",
+    "@solana/kit": "8.7.0",
+    "@types/bn.js": "^5.1.5",
     "@types/numeral": "^2.0.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.5.2"
