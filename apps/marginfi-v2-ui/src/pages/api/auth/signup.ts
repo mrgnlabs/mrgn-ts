@@ -2,7 +2,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import {
   createServerSupabaseClient,
   createAdminSupabaseClient,
-  verifySignature,
+  verifyWalletMessageSignature,
   generateCreds,
   SignupPayload,
   AuthApiSuccessResponse,
@@ -23,7 +23,7 @@ export default async function handler(
 
     // Verify the signature
     const signatureBytes = Buffer.from(signature, "base64");
-    const isValidSignature = verifySignature(walletAddress, signatureBytes);
+    const isValidSignature = await verifyWalletMessageSignature(walletAddress, signatureBytes);
 
     if (!isValidSignature) {
       return res.status(401).json({ user: null, error: "Invalid signature" });

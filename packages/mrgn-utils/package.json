@@ -22,7 +22,9 @@
     "@mrgnlabs/mrgn-common": "workspace:*",
     "@mrgnlabs/mrgn-toasts": "workspace:*",
     "@sentry/nextjs": "^7.77.0",
+    "@solana/addresses": "6.9.0",
     "@solana/buffer-layout-utils": "^0.2.0",
+    "@solana/keys": "6.9.0",
     "@solana/spl-stake-pool": "^0.6.5",
     "@solana/web3.js": "^1.93.2",
     "@supabase/auth-helpers-nextjs": "^0.10.0",
@@ -42,8 +44,7 @@
     "posthog-js": "^1.104.4",
     "react-responsive": "^9.0.2",
     "superstruct": "^1.0.4",
-    "tailwind-merge": "^1.14.0",
-    "tweetnacl": "^1.0.3"
+    "tailwind-merge": "^1.14.0"
   },
   "devDependencies": {
     "@mrgnlabs/tsconfig": "workspace:*",

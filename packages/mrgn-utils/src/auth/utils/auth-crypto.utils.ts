@@ -1,6 +1,7 @@
-import { Connection, PublicKey, Transaction } from "@solana/web3.js";
+import { Connection, Transaction } from "@solana/web3.js";
 import { MEMO_PROGRAM_ID, Wallet } from "@mrgnlabs/mrgn-common";
-import * as nacl from "tweetnacl";
+import { address, getPublicKeyFromAddress } from "@solana/addresses";
+import { isSignatureBytes, signatureBytes, verifySignature } from "@solana/keys";
 import { SignMessagePayload } from "../types/auth.types";
 
 export function generateNonce(): string {
@@ -33,16 +34,15 @@ export function generateSignMessage(walletAddress: string): SignMessagePayload {
   return payload;
 }
 
-export function verifySignature(walletAddress: string, signature: Uint8Array): boolean {
+/** Verify the exact message used by the wallet signMessage flow. */
+export async function verifyWalletMessageSignature(walletAddress: string, signature: Uint8Array): Promise<boolean> {
   try {
-    const publicKey = new PublicKey(walletAddress);
-
-    const messageString = createSignatureMessage(walletAddress);
-    const messageBytes = new TextEncoder().encode(messageString);
-
-    return nacl.sign.detached.verify(messageBytes, signature, publicKey.toBytes());
-  } catch (error) {
-    console.error("Signature verification failed:", error);
+    if (!isSignatureBytes(signature)) return false;
+    const bytes = signatureBytes(new Uint8Array(signature));
+    const publicKey = await getPublicKeyFromAddress(address(walletAddress));
+    const message = new TextEncoder().encode(createSignatureMessage(walletAddress));
+    return await verifySignature(publicKey, bytes, message);
+  } catch {
     return false;
   }
 }
